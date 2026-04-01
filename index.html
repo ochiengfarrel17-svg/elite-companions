@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>EliteCompanions | Premium Directory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <style>
+        /* All your existing styles remain exactly the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --primary: #8a2be2;
+            --secondary: #ff1493;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #ff4444;
+            --gradient: linear-gradient(135deg, #8a2be2, #ff1493);
+            --gradient-hover: linear-gradient(135deg, #7b1fa2, #ff0080);
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --shadow-hover: 0 20px 40px rgba(138,43,226,0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            line-height: 1.6;
+            color: var(--dark);
+            overflow-x: hidden;
+            background: #fafafa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-menu a:hover {
+            color: var(--primary);
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+
+        .btn-login {
+            border: 2px solid var(--primary);
+            color: var(--primary) !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            background: var(--gradient);
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-signup {
+            background: var(--gradient);
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-signup:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-admin {
+            background: var(--dark);
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-admin:hover {
+            background: var(--gradient);
+            transform: translateY(-2px);
+        }
+
+        .nav-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(138,43,226,0.05), rgba(255,20,147,0.05));
+            padding-top: 80px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gradient);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 3rem;
+            animation: fadeInUp 1s ease 0.6s both;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-item h3 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Age Verification Modal */
+        .age-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .age-modal.active {
+            display: flex;
+        }
+
+        .age-container {
+            background: white;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            padding: 2rem;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        .age-container h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .age-container input {
+            width: 100%;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        /* Payment Modal */
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-container {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .payment-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gradient);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .payment-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .payment-body {
+            padding: 1.5rem;
+        }
+
+        .plan-summary {
+            background: linear-gradient(135deg, rgba(138,43,226,0.1), rgba(255,20,147,0.1));
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .plan-summary h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .mpesa-info {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .mpesa-info p {
+            margin: 0.5rem 0;
+        }
+
+        .transaction-input {
+            margin: 1.5rem 0;
+        }
+
+        .transaction-input label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .transaction-input input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .payment-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .payment-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .payment-status.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .payment-status.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Pending Modal */
+        .pending-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pending-modal.active {
+            display: flex;
+        }
+
+        .pending-container {
+            background: white;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .pending-container i {
+            font-size: 4rem;
+            color: var(--warning);
+            margin-bottom: 1rem;
+        }
+
+        .pending-container .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        .auth-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gradient);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .auth-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .auth-body {
+            padding: 1.5rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .auth-tab {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .auth-btn.danger {
+            background: var(--danger);
+        }
+
+        /* Profiles Section */
+        .profiles-section {
+            padding: 100px 0 50px;
+            background: linear-gradient(135deg, #f5f0ff, #fff0f5);
+            min-height: 100vh;
+            display: none;
+        }
+
+        .profiles-section.active {
+            display: block;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .profile-card.featured {
+            border: 2px solid var(--primary);
+        }
+
+        .profile-image {
+            height: 280px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .profile-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--gradient);
+            color: white;
+            padding: 0.4rem 1.2rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+        }
+
+        .profile-info {
+            padding: 1.5rem;
+        }
+
+        .profile-info h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-location {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .profile-services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .service-tag {
+            background: rgba(138,43,226,0.1);
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--primary);
+        }
+
+        /* Create/Edit Profile Section */
+        .create-profile {
+            padding: 100px 0 50px;
+            background: linear-gradient(135deg, #f5f0ff, #fff0f5);
+            min-height: 100vh;
+            display: none;
+        }
+
+        .create-profile.active {
+            display: block;
+        }
+
+        .profile-form {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-form h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary);
+        }
+
+        /* Cropper Container */
+        .cropper-container {
+            max-height: 400px;
+            margin-bottom: 1rem;
+        }
+
+        .crop-controls {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .crop-btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Profile Picture */
+        .profile-picture-upload {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-picture-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--gradient);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-picture-preview:hover::after {
+            content: '✎';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 30px;
+            font-size: 1rem;
+        }
+
+        /* Photo Gallery Upload */
+        .photo-upload-area {
+            border: 2px dashed #ddd;
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 15px;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .photo-upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(138,43,226,0.05);
+        }
+
+        .photo-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .photo-preview-item {
+            aspect-ratio: 1;
+            background: var(--gradient);
+            border-radius: 10px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .photo-preview-item .remove-photo {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .photo-limit-info {
+            color: #666;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+
+        .service-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .service-checkbox:hover {
+            border-color: var(--primary);
+            background: rgba(138,43,226,0.05);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding: 100px 0 50px;
+            background: linear-gradient(135deg, #f5f0ff, #fff0f5);
+            min-height: 100vh;
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .photo-gallery-view {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+
+        .photo-gallery-view .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .gallery-image {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+        }
+
+        /* Messages Container */
+        .messages-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .message-item {
+            border-bottom: 1px solid #eee;
+            padding: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .message-item:hover {
+            background: #f9f9f9;
+        }
+
+        .message-item.unread {
+            background: rgba(138,43,226,0.05);
+            border-left: 3px solid var(--primary);
+        }
+
+        .message-sender {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #999;
+            float: right;
+        }
+
+        .reply-box {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .reply-box input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+        }
+
+        .reply-box button {
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Profile Detail Modal */
+        .profile-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .profile-modal.active {
+            display: flex;
+        }
+
+        .profile-detail-container {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .profile-detail-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gradient);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .profile-detail-body {
+            padding: 1.5rem;
+        }
+
+        .profile-detail-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid var(--primary);
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .admin-panel.active {
+            display: flex;
+        }
+
+        .admin-container {
+            background: white;
+            border-radius: 20px;
+            max-width: 1200px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            padding: 1.5rem;
+            background: var(--gradient);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .admin-body {
+            padding: 1.5rem;
+        }
+
+        .admin-login {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .freeze-btn {
+            background: var(--warning);
+            color: var(--dark);
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0.2rem;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0.2rem;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-tab {
+            padding: 0.5rem 1rem;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .pending-transaction {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+        }
+
+        .approve-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.3rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .reject-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.3rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            margin-left: 0.5rem;
+        }
+
+        /* Lightbox */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lightbox-modal.active {
+            display: flex;
+        }
+
+        .lightbox-image {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-section a {
+            color: #999;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .social-icons a {
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .social-icons a:hover {
+            background: var(--gradient);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: block;
+            }
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 2rem;
+            }
+            .nav-menu.active {
+                display: flex;
+            }
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation (same as before) -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo" onclick="showHome()">
+            <h2>Elite<span>Companions</span></h2>
+        </div>
+        <div class="nav-toggle" id="navToggle">
+            <i class="fas fa-bars"></i>
+        </div>
+        <ul class="nav-menu" id="navMenu">
+            <li><a onclick="showHome()">Home</a></li>
+            <li><a onclick="showBrowseProfiles()">Browse Profiles</a></li>
+            <li><a onclick="showPricing()">Pricing</a></li>
+            <li><a href="#" id="authLink" class="btn-login" onclick="openAuthModal('login')">Login</a></li>
+            <li><a href="#" id="signupLink" class="btn-signup" onclick="openAuthModal('signup')">Sign Up</a></li>
+            <li><a href="#" class="btn-admin" onclick="showAdminLogin()">Admin</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Age Verification Modal -->
+<div id="ageModal" class="age-modal">
+    <div class="age-container">
+        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--primary);"></i>
+        <h2>Age Verification Required</h2>
+        <p>You must be 20 years or older to access this website.</p>
+        <input type="date" id="dobInput">
+        <button class="auth-btn" onclick="verifyAge()">Verify Age</button>
+    </div>
+</div>
+
+<!-- Home Section -->
+<section id="home" class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Connect with Elite Clients Worldwide</h1>
+            <p>The premier platform for independent entertainers to showcase their services and connect with verified clients.</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn-primary" onclick="openAuthModal('signup')">Create Your Profile</a>
+                <a href="#" class="btn-secondary" onclick="showBrowseProfiles()">Browse Profiles</a>
+            </div>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <h3 id="totalProfiles">0</h3>
+                    <p>Active Profiles</p>
+                </div>
+                <div class="stat-item">
+                    <h3 id="totalInteractions">0</h3>
+                    <p>Monthly Connections</p>
+                </div>
+                <div class="stat-item">
+                    <h3>50+</h3>
+                    <p>Cities Worldwide</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section id="pricing" class="profiles-section" style="display: none;">
+    <div class="container">
+        <h2 class="section-title">Choose Your Plan</h2>
+        <div class="pricing-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <div class="profile-card" onclick="selectPlan('Basic', 499, 5)">
+                <div class="profile-image" style="background: var(--gradient);"><i class="fas fa-star"></i></div>
+                <div class="profile-info" style="text-align: center;">
+                    <h3>Basic Plan</h3>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">KES 499<span style="font-size: 1rem;">/month</span></div>
+                    <ul style="list-style: none; margin: 1rem 0;">
+                        <li>✓ Profile Listing</li>
+                        <li>✓ Up to 5 Photos</li>
+                        <li>✓ Basic Visibility</li>
+                    </ul>
+                    <button class="btn-primary">Select Plan</button>
+                </div>
+            </div>
+            <div class="profile-card featured" onclick="selectPlan('Premium', 999, 10)">
+                <div class="profile-image" style="background: var(--gradient);"><i class="fas fa-crown"></i><span class="profile-badge">Popular</span></div>
+                <div class="profile-info" style="text-align: center;">
+                    <h3>Premium Plan</h3>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">KES 999<span style="font-size: 1rem;">/month</span></div>
+                    <ul style="list-style: none; margin: 1rem 0;">
+                        <li>✓ Everything in Basic</li>
+                        <li>✓ Up to 10 Photos</li>
+                        <li>✓ Featured Placement</li>
+                    </ul>
+                    <button class="btn-primary">Select Plan</button>
+                </div>
+            </div>
+            <div class="profile-card" onclick="selectPlan('Elite', 1499, 20)">
+                <div class="profile-image" style="background: var(--gradient);"><i class="fas fa-gem"></i></div>
+                <div class="profile-info" style="text-align: center;">
+                    <h3>Elite Plan</h3>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">KES 1,499<span style="font-size: 1rem;">/month</span></div>
+                    <ul style="list-style: none; margin: 1rem 0;">
+                        <li>✓ Everything in Premium</li>
+                        <li>✓ Up to 20 Photos</li>
+                        <li>✓ Top Placement + Verified Badge</li>
+                    </ul>
+                    <button class="btn-primary">Select Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="payment-modal">
+    <div class="payment-container">
+        <div class="payment-header"><h3>Complete M-Pesa Payment</h3><span class="close-modal" onclick="closePaymentModal()">&times;</span></div>
+        <div class="payment-body">
+            <div class="plan-summary"><h4 id="selectedPlan">Premium Plan</h4><div class="plan-price" id="selectedPrice">KES 999</div></div>
+            <div class="mpesa-info">
+                <p><i class="fas fa-building"></i> Paybill: <strong>400200</strong></p>
+                <p><i class="fas fa-hashtag"></i> Account: <strong>01100210769001</strong></p>
+                <hr>
+                <p>1. Go to M-Pesa → Lipa na M-Pesa → Paybill</p>
+                <p>2. Enter Business No: <strong>400200</strong></p>
+                <p>3. Enter Account: <strong>01100210769001</strong></p>
+                <p>4. Enter Amount: <strong id="displayAmount">KES 999</strong></p>
+                <p>5. Enter PIN to complete payment</p>
+            </div>
+            <div class="transaction-input">
+                <label>M-Pesa Transaction ID</label>
+                <input type="text" id="transactionId" placeholder="e.g., QWERTY123456">
+            </div>
+            <div class="form-group">
+                <label>M-Pesa Phone Number Used</label>
+                <input type="tel" id="paymentPhone" placeholder="0712345678">
+            </div>
+            <button class="payment-btn" onclick="submitPaymentForApproval()">Submit for Approval</button>
+            <div id="paymentStatus" class="payment-status"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Modal -->
+<div id="pendingModal" class="pending-modal">
+    <div class="pending-container">
+        <i class="fas fa-clock"></i>
+        <h3>Payment Submitted for Approval</h3>
+        <div class="spinner"></div>
+        <p>Your payment is waiting for admin approval.</p>
+        <p style="font-size:0.9rem; color:#666;">You will be notified once approved. Check your dashboard later.</p>
+        <button class="btn-primary" onclick="closePendingModal()" style="margin-top:1rem;">Close</button>
+    </div>
+</div>
+
+<!-- Auth Modal -->
+<div id="authModal" class="auth-modal">
+    <div class="auth-container">
+        <div class="auth-header"><h3>Welcome</h3><span class="close-modal" onclick="closeAuthModal()">&times;</span></div>
+        <div class="auth-body">
+            <div class="auth-tabs"><div class="auth-tab active" onclick="switchAuthTab('login')">Login</div><div class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</div></div>
+            <div id="loginForm" class="auth-form active">
+                <div class="form-group"><label>Email</label><input type="email" id="loginEmail"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="loginPassword"></div>
+                <button class="auth-btn" onclick="login()">Login</button>
+            </div>
+            <div id="signupForm" class="auth-form">
+                <div class="form-group"><label>Full Name</label><input type="text" id="signupName"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="signupEmail"></div>
+                <div class="form-group"><label>Phone</label><input type="tel" id="signupPhone"></div>
+                <div class="form-group"><label>Date of Birth</label><input type="date" id="signupDob"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="signupPassword"></div>
+                <div class="form-group"><label>Confirm Password</label><input type="password" id="signupConfirmPassword"></div>
+                <button class="auth-btn" onclick="signup()">Create Account</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Profile Section -->
+<section id="create-profile" class="create-profile">
+    <div class="container">
+        <div class="profile-form">
+            <h2 id="profileFormTitle">Create Your Profile</h2>
+
+            <div class="profile-picture-upload">
+                <div class="profile-picture-preview" id="profilePreview" onclick="document.getElementById('profilePicInput').click()"><i class="fas fa-camera"></i></div>
+                <input type="file" id="profilePicInput" accept="image/*" style="display: none;" onchange="initCropper()">
+                <div id="cropperContainer" style="display: none;">
+                    <img id="cropperImage" style="max-width: 100%;">
+                    <div class="crop-controls"><button class="crop-btn" onclick="cropImage()">Crop & Save</button><button class="crop-btn" onclick="cancelCropper()">Cancel</button></div>
+                </div>
+            </div>
+
+            <div class="form-group"><label>Stage Name</label><input type="text" id="profileName"></div>
+            <div class="form-group"><label>Age</label><input type="number" id="profileAge" min="20"></div>
+            <div class="form-group"><label>Location</label><input type="text" id="profileLocation" placeholder="City, Country"></div>
+            <div class="form-group"><label>Bio / About Me</label><textarea id="profileBio" rows="4" placeholder="Describe your services, experience, availability..."></textarea></div>
+            <div class="form-group"><label>WhatsApp Number</label><input type="tel" id="profileWhatsApp" placeholder="0712345678"></div>
+            <div class="form-group"><label>Rate per Hour (KES)</label><input type="number" id="profileRate" placeholder="e.g., 5000"></div>
+
+            <div class="form-group"><label>Services Offered</label>
+                <div class="services-grid" id="servicesGrid">
+                    <label class="service-checkbox"><input type="checkbox" value="Sex Work"> Sex Work</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Stripping"> Stripping / Lap Dance</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Dancing"> Dancing / Pole Dance</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Adult Videos"> Adult Videos / Content Creation</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Private Shows"> Private Shows</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Companionship"> Companionship / Escort</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Massage"> Sensual Massage</label>
+                    <label class="service-checkbox"><input type="checkbox" value="Live Streaming"> Live Streaming / Cam Shows</label>
+                </div>
+            </div>
+
+            <div class="form-group"><label>Photo Gallery</label>
+                <div class="photo-upload-area" onclick="document.getElementById('galleryInput').click()"><i class="fas fa-cloud-upload-alt"></i><p>Click to upload photos</p></div>
+                <input type="file" id="galleryInput" accept="image/*" multiple style="display: none;" onchange="handleGalleryUpload(event)">
+                <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+                <div class="photo-limit-info" id="photoLimitInfo">0 / 5 photos used</div>
+            </div>
+
+            <button class="auth-btn" id="saveProfileBtn" onclick="saveProfile()">Publish Profile</button>
+            <button class="auth-btn" id="updateProfileBtn" style="display: none; background: var(--primary);" onclick="updateProfile()">Update Profile</button>
+        </div>
+    </div>
+</section>
+
+<!-- Browse Profiles Section -->
+<section id="browse-profiles" class="profiles-section">
+    <div class="container">
+        <h2 class="section-title">Browse Profiles</h2>
+        <div class="profiles-grid" id="profilesGrid"></div>
+    </div>
+</section>
+
+<!-- Dashboard Section -->
+<section id="dashboard" class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Welcome, <span id="dashboardUserName"></span>!</h2>
+            <div>
+                <button class="btn-secondary" onclick="openEditProfile()">✎ Edit Profile</button>
+                <button class="btn-login" onclick="deleteAccount()" style="margin-left: 1rem; background: var(--danger); color: white;">Delete Account</button>
+                <button class="btn-login" style="margin-left: 1rem;" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        <div class="dashboard-stats">
+            <div class="stat-card"><h3>Profile Views</h3><div class="stat-value" id="statViews">0</div></div>
+            <div class="stat-card"><h3>Messages</h3><div class="stat-value" id="statMessages">0</div></div>
+            <div class="stat-card"><h3>Plan</h3><div class="stat-value" id="statPlan">-</div></div>
+            <div class="stat-card"><h3>Photos</h3><div class="stat-value" id="statPhotos">0</div></div>
+        </div>
+        <div class="messages-container">
+            <h3>Messages</h3>
+            <div id="messagesList"></div>
+        </div>
+        <div class="photo-gallery-view"><h3>Your Gallery</h3><div class="gallery-grid" id="dashboardGallery"></div></div>
+        <div style="background: white; padding: 1.5rem; border-radius: 15px; margin-top: 2rem;"><h3>Inquiries</h3><div id="inquiriesList"></div></div>
+    </div>
+</section>
+
+<!-- Profile Detail Modal -->
+<div id="profileDetailModal" class="profile-modal">
+    <div class="profile-detail-container">
+        <div class="profile-detail-header"><h3 id="detailProfileName">Profile</h3><span class="close-modal" onclick="closeProfileModal()">&times;</span></div>
+        <div class="profile-detail-body" id="profileDetailBody"></div>
+    </div>
+</div>
+
+<!-- Message Thread Modal -->
+<div id="messageModal" class="profile-modal">
+    <div class="profile-detail-container" style="max-width:500px;">
+        <div class="profile-detail-header"><h3 id="messageThreadTitle">Messages</h3><span class="close-modal" onclick="closeMessageModal()">&times;</span></div>
+        <div class="profile-detail-body">
+            <div id="messageThread" style="max-height:400px; overflow-y:auto; margin-bottom:1rem;"></div>
+            <div class="reply-box"><input type="text" id="replyMessage" placeholder="Type your reply..."><button onclick="sendReply()">Send</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel" class="admin-panel">
+    <div class="admin-container">
+        <div class="admin-header"><h3>Admin Console</h3><span class="close-modal" onclick="closeAdminPanel()">&times;</span></div>
+        <div class="admin-body">
+            <div id="adminLoginDiv"><h4>Admin Login</h4><input type="password" id="adminPassword" placeholder="Enter Admin Password"><button class="auth-btn" onclick="adminLogin()">Login</button></div>
+            <div id="adminContentDiv" style="display: none;">
+                <div class="admin-tabs">
+                    <div class="admin-tab" onclick="showAdminPending()">Pending Payments</div>
+                    <div class="admin-tab" onclick="showAdminUsers()">Users Management</div>
+                    <div class="admin-tab" onclick="showAdminTransactions()">Transactions</div>
+                    <div class="admin-tab" onclick="showAdminProfiles()">Profiles</div>
+                </div>
+                <div id="adminData"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div id="lightboxModal" class="lightbox-modal"><span class="lightbox-close" onclick="closeLightbox()">&times;</span><img class="lightbox-image" id="lightboxImage"></div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section"><h4>Elite Companions</h4><p>worldconnectke@gmail.com</p></div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul><li><a onclick="showHome()">Home</a></li><li><a onclick="showBrowseProfiles()">Browse</a></li><li><a onclick="showPricing()">Pricing</a></li></ul>
+            </div>
+            <div class="footer-section">
+                <h4>Payment</h4>
+                <p>Paybill: 400200</p>
+                <p>Account: 01100210769001</p>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-telegram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 Elite Companions. Must be 20+</p></div>
+    </div>
+</footer>
+
+<script>
+// Firebase Configuration (REPLACE WITH YOUR ACTUAL CONFIG)
+const firebaseConfig = {
+  apiKey: "AIzaSyAnT8erGgerdDqoJh6rLxaZ60gKfa2UMQk",
+  authDomain: "elitecompanions-1aabe.firebaseapp.com",
+  projectId: "elitecompanions-1aabe",
+  storageBucket: "elitecompanions-1aabe.firebasestorage.app",
+  messagingSenderId: "765805784789",
+  appId: "1:765805784789:web:71642509cb5d4bcd317c5c"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+let currentUser = null;
+let selectedPlan = null;
+let selectedPlanPhotos = 5;
+let profilePictureFile = null;
+let galleryFiles = [];
+let cropper = null;
+let currentMessageThread = null;
+
+const ADMIN_PASSWORD = "admin123";
+let ageVerified = localStorage.getItem('ageVerified');
+
+// Image compression function
+function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.7) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (e) => {
+            const img = new Image();
+            img.src = e.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                } else {
+                    if (height > maxHeight) {
+                        width = (width * maxHeight) / height;
+                        height = maxHeight;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob((blob) => {
+                    resolve(blob);
+                }, 'image/jpeg', quality);
+            };
+            img.onerror = reject;
+        };
+        reader.onerror = reject;
+    });
+}
+
+async function uploadImage(file, path) {
+    const compressedBlob = await compressImage(file);
+    const storageRef = storage.ref(path);
+    await storageRef.put(compressedBlob);
+    return await storageRef.getDownloadURL();
+}
+
+function verifyAge() {
+    const dob = new Date(document.getElementById('dobInput').value);
+    let age = new Date().getFullYear() - dob.getFullYear();
+    if (age >= 20) {
+        localStorage.setItem('ageVerified', 'true');
+        document.getElementById('ageModal').classList.remove('active');
+        init();
+    } else alert("You must be 20 or older");
+}
+
+async function init() {
+    auth.onAuthStateChanged(async (user) => {
+        if (user) {
+            const userDoc = await db.collection('users').doc(user.uid).get();
+            if (userDoc.exists) {
+                currentUser = { id: user.uid, ...userDoc.data() };
+                updateUIForLoggedInUser();
+                if (currentUser.planActivated && currentUser.profileCreated) {
+                    showDashboard();
+                } else if (currentUser.planActivated) {
+                    document.getElementById('create-profile').classList.add('active');
+                } else {
+                    showPricing();
+                }
+            }
+        } else {
+            currentUser = null;
+            updateUIForLoggedInUser();
+            showHome();
+        }
+        updateStats();
+    });
+}
+
+function showHome() { hideAll(); document.getElementById('home').style.display = 'flex'; }
+function showPricing() { hideAll(); document.getElementById('pricing').style.display = 'block'; }
+async function showBrowseProfiles() { hideAll(); document.getElementById('browse-profiles').classList.add('active'); await loadProfiles(); displayProfiles(); }
+function showDashboard() { hideAll(); document.getElementById('dashboard').classList.add('active'); updateDashboard(); }
+
+function hideAll() {
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('pricing').style.display = 'none';
+    document.getElementById('create-profile').classList.remove('active');
+    document.getElementById('browse-profiles').classList.remove('active');
+    document.getElementById('dashboard').classList.remove('active');
+}
+
+function openAuthModal(tab) { document.getElementById('authModal').classList.add('active'); switchAuthTab(tab); }
+function closeAuthModal() { document.getElementById('authModal').classList.remove('active'); }
+
+function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    if (tab === 'login') { document.querySelector('.auth-tab:first-child').classList.add('active'); document.getElementById('loginForm').classList.add('active'); }
+    else { document.querySelector('.auth-tab:last-child').classList.add('active'); document.getElementById('signupForm').classList.add('active'); }
+}
+
+async function signup() {
+    const name = document.getElementById('signupName').value;
+    const email = document.getElementById('signupEmail').value;
+    const phone = document.getElementById('signupPhone').value;
+    const dob = document.getElementById('signupDob').value;
+    const pwd = document.getElementById('signupPassword').value;
+    const cpwd = document.getElementById('signupConfirmPassword').value;
+    if (!name || !email || !phone || !dob || !pwd) return alert('Fill all fields');
+    if (pwd !== cpwd) return alert('Passwords mismatch');
+    let age = new Date().getFullYear() - new Date(dob).getFullYear();
+    if (age < 20) return alert('Must be 20+');
+    try {
+        const userCredential = await auth.createUserWithEmailAndPassword(email, pwd);
+        await db.collection('users').doc(userCredential.user.uid).set({
+            name, email, phone, dob, plan: null, planActivated: false, profileCreated: false, isActive: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert('Account created! Please login.');
+        switchAuthTab('login');
+    } catch (error) { alert(error.message); }
+}
+
+async function login() {
+    const email = document.getElementById('loginEmail').value;
+    const pwd = document.getElementById('loginPassword').value;
+    try {
+        const userCredential = await auth.signInWithEmailAndPassword(email, pwd);
+        const userDoc = await db.collection('users').doc(userCredential.user.uid).get();
+        if (!userDoc.exists) return alert('User data not found');
+        if (!userDoc.data().isActive) return alert('Account suspended. Contact admin for assistance.');
+        currentUser = { id: userCredential.user.uid, ...userDoc.data() };
+        closeAuthModal();
+        updateUIForLoggedInUser();
+        if (!currentUser.planActivated) showPricing();
+        else if (!currentUser.profileCreated) document.getElementById('create-profile').classList.add('active');
+        else showDashboard();
+    } catch (error) { alert('Login failed: ' + error.message); }
+}
+
+async function logout() { await auth.signOut(); currentUser = null; showHome(); updateUIForLoggedInUser(); }
+
+function updateUIForLoggedInUser() {
+    const authLink = document.getElementById('authLink');
+    const signupLink = document.getElementById('signupLink');
+    if (currentUser) {
+        authLink.textContent = 'Dashboard'; authLink.onclick = () => showDashboard();
+        signupLink.textContent = 'Logout'; signupLink.onclick = () => logout();
+    } else {
+        authLink.textContent = 'Login'; authLink.onclick = () => openAuthModal('login');
+        signupLink.textContent = 'Sign Up'; signupLink.onclick = () => openAuthModal('signup');
+    }
+}
+
+function selectPlan(plan, price, photos) {
+    if (!currentUser) { alert('Please login first'); openAuthModal('login'); return; }
+    selectedPlan = { name: plan, price: price, maxPhotos: photos };
+    selectedPlanPhotos = photos;
+    document.getElementById('selectedPlan').textContent = plan + ' Plan';
+    document.getElementById('selectedPrice').innerHTML = 'KES ' + price.toLocaleString();
+    document.getElementById('displayAmount').textContent = 'KES ' + price.toLocaleString();
+    openPaymentModal();
+}
+
+function openPaymentModal() { document.getElementById('paymentModal').classList.add('active'); }
+function closePaymentModal() { document.getElementById('paymentModal').classList.remove('active'); document.getElementById('transactionId').value = ''; document.getElementById('paymentPhone').value = ''; }
+
+async function submitPaymentForApproval() {
+    const tid = document.getElementById('transactionId').value.trim();
+    const phone = document.getElementById('paymentPhone').value.trim();
+    if (!tid || !phone) { alert('Enter Transaction ID and Phone Number'); return; }
+
+    await db.collection('pendingPayments').add({
+        userId: currentUser.id,
+        userEmail: currentUser.email,
+        userName: currentUser.name,
+        transactionId: tid,
+        phone: phone,
+        plan: selectedPlan.name,
+        amount: selectedPlan.price,
+        maxPhotos: selectedPlanPhotos,
+        status: 'pending',
+        submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    closePaymentModal();
+    document.getElementById('pendingModal').classList.add('active');
+}
+
+function closePendingModal() { document.getElementById('pendingModal').classList.remove('active'); }
+
+// Cropper Functions
+function initCropper() {
+    const file = document.getElementById('profilePicInput').files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('cropperImage').src = e.target.result;
+            document.getElementById('cropperContainer').style.display = 'block';
+            if (cropper) cropper.destroy();
+            cropper = new Cropper(document.getElementById('cropperImage'), { aspectRatio: 1, viewMode: 1, dragMode: 'move' });
+        };
+        reader.readAsDataURL(file);
+    }
+}
+function cropImage() {
+    if (cropper) {
+        cropper.getCroppedCanvas().toBlob((blob) => {
+            profilePictureFile = new File([blob], "profile.jpg", { type: "image/jpeg" });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('profilePreview').style.backgroundImage = `url('${url}')`;
+            document.getElementById('profilePreview').style.backgroundSize = 'cover';
+            document.getElementById('profilePreview').innerHTML = '';
+            document.getElementById('cropperContainer').style.display = 'none';
+            cropper.destroy();
+            cropper = null;
+        }, 'image/jpeg', 0.8);
+    }
+}
+function cancelCropper() { document.getElementById('cropperContainer').style.display = 'none'; if (cropper) { cropper.destroy(); cropper = null; } }
+
+function handleGalleryUpload(event) {
+    const files = Array.from(event.target.files);
+    const maxPhotos = currentUser?.maxPhotos || 5;
+    if (galleryFiles.length + files.length > maxPhotos) return alert(`Maximum ${maxPhotos} photos allowed for your plan`);
+    files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            galleryFiles.push(file);
+            displayGalleryPreviews();
+        };
+        reader.readAsDataURL(file);
+    });
+}
+function displayGalleryPreviews() {
+    const grid = document.getElementById('photoPreviewGrid');
+    grid.innerHTML = '';
+    galleryFiles.forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        const div = document.createElement('div');
+        div.className = 'photo-preview-item';
+        div.style.backgroundImage = `url('${url}')`;
+        div.innerHTML = `<span class="remove-photo" onclick="event.stopPropagation(); removePhoto(${i})">&times;</span>`;
+        grid.appendChild(div);
+    });
+    const max = currentUser?.maxPhotos || 5;
+    document.getElementById('photoLimitInfo').textContent = `${galleryFiles.length} / ${max} photos used`;
+}
+function removePhoto(idx) { galleryFiles.splice(idx, 1); displayGalleryPreviews(); }
+
+async function saveProfile() {
+    if (!currentUser) {
+        alert('Please login first');
+        openAuthModal('login');
+        return;
+    }
+
+    if (!currentUser.planActivated) {
+        alert('Your plan is not active. Please pay and wait for admin approval.');
+        showPricing();
+        return;
+    }
+
+    const name = document.getElementById('profileName').value;
+    const age = document.getElementById('profileAge').value;
+    const location = document.getElementById('profileLocation').value;
+    const bio = document.getElementById('profileBio').value;
+    const whatsapp = document.getElementById('profileWhatsApp').value;
+    const rate = document.getElementById('profileRate').value;
+    const services = Array.from(document.querySelectorAll('#servicesGrid input:checked')).map(cb => cb.value);
+
+    if (!name || !age || !location || !bio || !whatsapp || !rate || services.length === 0) {
+        alert('Please fill all fields and select at least one service');
+        return;
+    }
+
+    if (!profilePictureFile) {
+        alert('Please upload a profile picture');
+        return;
+    }
+
+    try {
+        document.getElementById('saveProfileBtn').disabled = true;
+        document.getElementById('saveProfileBtn').textContent = 'Uploading...';
+
+        // Upload profile picture to Firebase Storage
+        const profilePicUrl = await uploadImage(profilePictureFile, `profiles/${currentUser.id}/profile.jpg`);
+
+        // Upload gallery photos
+        const galleryUrls = [];
+        for (let i = 0; i < galleryFiles.length; i++) {
+            const url = await uploadImage(galleryFiles[i], `profiles/${currentUser.id}/gallery_${i}.jpg`);
+            galleryUrls.push(url);
+        }
+
+        // Save profile data to Firestore (only URLs, not images)
+        await db.collection('profiles').doc(currentUser.id).set({
+            userId: currentUser.id,
+            name: name,
+            age: parseInt(age),
+            location: location,
+            bio: bio,
+            whatsapp: whatsapp,
+            rate: parseInt(rate),
+            services: services,
+            profilePicture: profilePicUrl,
+            gallery: galleryUrls,
+            plan: currentUser.plan,
+            featured: currentUser.plan === 'Premium' || currentUser.plan === 'Elite',
+            views: 0,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        await db.collection('users').doc(currentUser.id).update({ profileCreated: true });
+        currentUser.profileCreated = true;
+
+        alert('Profile created successfully!');
+        showDashboard();
+
+    } catch (error) {
+        console.error("Error saving profile:", error);
+        alert('Error saving profile: ' + error.message);
+    } finally {
+        document.getElementById('saveProfileBtn').disabled = false;
+        document.getElementById('saveProfileBtn').textContent = 'Publish Profile';
+    }
+}
+
+async function openEditProfile() {
+    const profileDoc = await db.collection('profiles').doc(currentUser.id).get();
+    const profile = profileDoc.data();
+    if (!profile) {
+        alert('No profile found. Please create one first.');
+        document.getElementById('create-profile').classList.add('active');
+        return;
+    }
+
+    document.getElementById('profileFormTitle').textContent = 'Edit Your Profile';
+    document.getElementById('saveProfileBtn').style.display = 'none';
+    document.getElementById('updateProfileBtn').style.display = 'block';
+    document.getElementById('profileName').value = profile.name || '';
+    document.getElementById('profileAge').value = profile.age || '';
+    document.getElementById('profileLocation').value = profile.location || '';
+    document.getElementById('profileBio').value = profile.bio || '';
+    document.getElementById('profileWhatsApp').value = profile.whatsapp || '';
+    document.getElementById('profileRate').value = profile.rate || '';
+
+    if (profile.profilePicture) {
+        document.getElementById('profilePreview').style.backgroundImage = `url('${profile.profilePicture}')`;
+        document.getElementById('profilePreview').style.backgroundSize = 'cover';
+        document.getElementById('profilePreview').innerHTML = '';
+    }
+
+    document.querySelectorAll('#servicesGrid input').forEach(cb => {
+        cb.checked = profile.services ? profile.services.includes(cb.value) : false;
+    });
+
+    hideAll();
+    document.getElementById('create-profile').classList.add('active');
+}
+
+async function updateProfile() {
+    const name = document.getElementById('profileName').value;
+    const age = document.getElementById('profileAge').value;
+    const location = document.getElementById('profileLocation').value;
+    const bio = document.getElementById('profileBio').value;
+    const whatsapp = document.getElementById('profileWhatsApp').value;
+    const rate = document.getElementById('profileRate').value;
+    const services = Array.from(document.querySelectorAll('#servicesGrid input:checked')).map(cb => cb.value);
+
+    if (!name || !age || !location || !bio || !whatsapp || !rate || services.length === 0) {
+        alert('Please fill all fields and select at least one service');
+        return;
+    }
+
+    try {
+        document.getElementById('updateProfileBtn').disabled = true;
+        document.getElementById('updateProfileBtn').textContent = 'Updating...';
+
+        const updateData = {
+            name, age: parseInt(age), location, bio, whatsapp, rate: parseInt(rate),
+            services, lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        // Only update profile picture if new one was uploaded
+        if (profilePictureFile) {
+            const profilePicUrl = await uploadImage(profilePictureFile, `profiles/${currentUser.id}/profile.jpg`);
+            updateData.profilePicture = profilePicUrl;
+        }
+
+        // Only update gallery if new photos were added
+        if (galleryFiles.length > 0) {
+            const galleryUrls = [];
+            for (let i = 0; i < galleryFiles.length; i++) {
+                const url = await uploadImage(galleryFiles[i], `profiles/${currentUser.id}/gallery_${Date.now()}_${i}.jpg`);
+                galleryUrls.push(url);
+            }
+            updateData.gallery = galleryUrls;
+        }
+
+        await db.collection('profiles').doc(currentUser.id).update(updateData);
+        alert('Profile updated successfully!');
+        showDashboard();
+
+    } catch (error) {
+        alert('Error updating profile: ' + error.message);
+    } finally {
+        document.getElementById('updateProfileBtn').disabled = false;
+        document.getElementById('updateProfileBtn').textContent = 'Update Profile';
+    }
+}
+
+async function deleteAccount() {
+    if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+        await db.collection('users').doc(currentUser.id).delete();
+        await db.collection('profiles').doc(currentUser.id).delete();
+        await auth.currentUser.delete();
+        logout();
+        alert('Account deleted successfully');
+    }
+}
+
+async function loadProfiles() {
+    const snapshot = await db.collection('profiles').get();
+    window.allProfiles = [];
+    snapshot.forEach(doc => window.allProfiles.push({ id: doc.id, ...doc.data() }));
+}
+
+function displayProfiles() {
+    const grid = document.getElementById('profilesGrid');
+    grid.innerHTML = '';
+    const active = (window.allProfiles || []).filter(p => p.userId);
+    if (active.length === 0) { grid.innerHTML = '<p style="text-align:center;">No profiles yet. Be the first!</p>'; return; }
+    active.forEach(p => {
+        const card = document.createElement('div');
+        card.className = `profile-card ${p.featured ? 'featured' : ''}`;
+        card.onclick = () => viewProfile(p);
+        card.innerHTML = `<div class="profile-image" style="background-image: url('${p.profilePicture}'); background-size: cover;"></div><div class="profile-info"><h3>${p.name}, ${p.age}</h3><div class="profile-location"><i class="fas fa-map-marker-alt"></i> ${p.location}</div><div class="profile-services">${p.services.slice(0,3).map(s => `<span class="service-tag">${s}</span>`).join('')}</div><div><strong>KES ${p.rate.toLocaleString()}</strong>/hr</div></div>`;
+        grid.appendChild(card);
+    });
+}
+
+async function viewProfile(profile) {
+    await db.collection('profiles').doc(profile.userId).update({ views: firebase.firestore.FieldValue.increment(1) });
+    document.getElementById('detailProfileName').textContent = `${profile.name}, ${profile.age}`;
+    document.getElementById('profileDetailBody').innerHTML = `
+        <div class="profile-detail-image" style="background-image: url('${profile.profilePicture}');"></div>
+        <div class="profile-detail-info"><p><strong>Location:</strong> ${profile.location}</p><p><strong>Rate:</strong> KES ${profile.rate.toLocaleString()}/hour</p></div>
+        <div class="bio-section"><h4>About Me</h4><p>${profile.bio}</p></div>
+        <div class="profile-services">${profile.services.map(s => `<span class="service-tag">${s}</span>`).join('')}</div>
+        ${profile.gallery?.length ? `<div class="photo-gallery-view"><h4>Gallery (${profile.gallery.length})</h4><div class="gallery-grid">${profile.gallery.map((img, i) => `<div class="gallery-image" style="background-image: url('${img}');" onclick="openLightbox('${img}')"></div>`).join('')}</div></div>` : ''}
+        <div class="contact-section"><h4>Contact</h4><input type="text" id="contactName" placeholder="Your Name"><input type="tel" id="contactWhatsApp" placeholder="Your WhatsApp"><textarea id="contactMsg" placeholder="Message"></textarea><button class="btn-primary" onclick="sendMessage('${profile.userId}', '${profile.name}')">Send Message</button></div>
+    `;
+    document.getElementById('profileDetailModal').classList.add('active');
+}
+
+async function sendMessage(toUserId, toUserName) {
+    const name = document.getElementById('contactName')?.value;
+    const msg = document.getElementById('contactMsg')?.value;
+    if (!name || !msg) return alert('Enter your name and message');
+    await db.collection('messages').add({
+        fromUserId: currentUser?.id || 'guest',
+        fromUserName: name,
+        toUserId: toUserId,
+        toUserName: toUserName,
+        message: msg,
+        read: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    closeProfileModal();
+    alert('Message sent!');
+}
+
+function closeProfileModal() { document.getElementById('profileDetailModal').classList.remove('active'); }
+
+async function updateDashboard() {
+    const profileDoc = await db.collection('profiles').doc(currentUser.id).get();
+    const profile = profileDoc.data();
+    if (!profile) return;
+    document.getElementById('dashboardUserName').textContent = currentUser.name;
+    document.getElementById('statViews').textContent = profile.views || 0;
+    document.getElementById('statPlan').textContent = currentUser.plan || 'None';
+    document.getElementById('statPhotos').textContent = profile.gallery?.length || 0;
+
+    const messagesSnapshot = await db.collection('messages').where('toUserId', '==', currentUser.id).orderBy('createdAt', 'desc').get();
+    const messages = []; messagesSnapshot.forEach(doc => messages.push({ id: doc.id, ...doc.data() }));
+    document.getElementById('statMessages').textContent = messages.length;
+    const messagesDiv = document.getElementById('messagesList');
+    if (messages.length === 0) messagesDiv.innerHTML = '<p>No messages yet</p>';
+    else {
+        messagesDiv.innerHTML = messages.map(m => `
+            <div class="message-item ${!m.read ? 'unread' : ''}" onclick="openMessageThread('${m.fromUserId}', '${m.fromUserName}', '${m.id}')">
+                <span class="message-sender">${m.fromUserName}</span><span class="message-time">${m.createdAt ? new Date(m.createdAt.toDate()).toLocaleString() : ''}</span>
+                <div class="message-preview">${m.message.substring(0, 50)}${m.message.length > 50 ? '...' : ''}</div>
+            </div>
+        `).join('');
+    }
+
+    const inquiriesSnapshot = await db.collection('inquiries').where('profileOwnerId', '==', currentUser.id).get();
+    const inquiriesList = []; inquiriesSnapshot.forEach(doc => inquiriesList.push(doc.data()));
+    document.getElementById('inquiriesList').innerHTML = inquiriesList.length ? inquiriesList.slice(-5).reverse().map(i => `<div style="border-bottom:1px solid #eee;padding:0.5rem;"><strong>${i.name}</strong><br>${i.message || 'No message'}<br><small>${i.createdAt ? new Date(i.createdAt.toDate()).toLocaleString() : ''}</small></div>`).join('') : '<p>No inquiries yet</p>';
+
+    if (profile.gallery?.length) document.getElementById('dashboardGallery').innerHTML = profile.gallery.map(img => `<div class="gallery-image" style="background-image:url('${img}');" onclick="openLightbox('${img}')"></div>`).join('');
+}
+
+async function openMessageThread(fromUserId, fromUserName, messageId) {
+    await db.collection('messages').doc(messageId).update({ read: true });
+    currentMessageThread = { userId: fromUserId, userName: fromUserName };
+    const messagesSnapshot = await db.collection('messages').where('fromUserId', '==', fromUserId).where('toUserId', '==', currentUser.id).get();
+    const thread = []; messagesSnapshot.forEach(doc => thread.push(doc.data()));
+    document.getElementById('messageThreadTitle').textContent = `Chat with ${fromUserName}`;
+    document.getElementById('messageThread').innerHTML = thread.map(m => `<div style="padding:0.5rem; background:#f5f5f5; margin:0.5rem 0; border-radius:10px;"><strong>${m.fromUserName}:</strong> ${m.message}<br><small>${m.createdAt ? new Date(m.createdAt.toDate()).toLocaleString() : ''}</small></div>`).join('');
+    document.getElementById('messageModal').classList.add('active');
+}
+
+async function sendReply() {
+    const reply = document.getElementById('replyMessage').value;
+    if (!reply) return;
+    await db.collection('messages').add({
+        fromUserId: currentUser.id,
+        fromUserName: currentUser.name,
+        toUserId: currentMessageThread.userId,
+        toUserName: currentMessageThread.userName,
+        message: reply,
+        read: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('replyMessage').value = '';
+    openMessageThread(currentMessageThread.userId, currentMessageThread.userName, '');
+}
+
+function closeMessageModal() { document.getElementById('messageModal').classList.remove('active'); }
+
+function openLightbox(img) { document.getElementById('lightboxImage').src = img; document.getElementById('lightboxModal').classList.add('active'); }
+function closeLightbox() { document.getElementById('lightboxModal').classList.remove('active'); }
+
+async function updateStats() {
+    const profilesSnapshot = await db.collection('profiles').get();
+    const messagesSnapshot = await db.collection('messages').get();
+    document.getElementById('totalProfiles').textContent = profilesSnapshot.size;
+    document.getElementById('totalInteractions').textContent = messagesSnapshot.size;
+}
+
+// Admin Functions
+function showAdminLogin() { document.getElementById('adminPanel').classList.add('active'); document.getElementById('adminLoginDiv').style.display = 'block'; document.getElementById('adminContentDiv').style.display = 'none'; }
+function closeAdminPanel() { document.getElementById('adminPanel').classList.remove('active'); }
+function adminLogin() { if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) { document.getElementById('adminLoginDiv').style.display = 'none'; document.getElementById('adminContentDiv').style.display = 'block'; showAdminPending(); } else alert('Wrong password'); }
+
+async function showAdminPending() {
+    const pendingSnapshot = await db.collection('pendingPayments').where('status', '==', 'pending').get();
+    const pending = []; pendingSnapshot.forEach(doc => pending.push({ id: doc.id, ...doc.data() }));
+    if (pending.length === 0) { document.getElementById('adminData').innerHTML = '<p>No pending payments</p>'; return; }
+    document.getElementById('adminData').innerHTML = `<h3>Pending Payments (${pending.length})</h3>${pending.map(p => `
+        <div class="pending-transaction">
+            <p><strong>${p.userName}</strong> (${p.userEmail})</p>
+            <p>Plan: ${p.plan} | Amount: KES ${p.amount} | Transaction: ${p.transactionId}</p>
+            <p>Phone: ${p.phone}</p>
+            <button class="approve-btn" onclick="approvePayment('${p.id}', '${p.userId}', '${p.plan}', ${p.maxPhotos})">Approve</button>
+            <button class="reject-btn" onclick="rejectPayment('${p.id}')">Reject</button>
+        </div>
+    `).join('')}`;
+}
+
+async function approvePayment(pendingId, userId, plan, maxPhotos) {
+    await db.collection('users').doc(userId).update({ plan: plan, planActivated: true, maxPhotos: maxPhotos, lastPaymentDate: firebase.firestore.FieldValue.serverTimestamp() });
+    await db.collection('transactions').add({ userId, plan, amount: plan === 'Basic' ? 499 : plan === 'Premium' ? 999 : 1499, transactionId: pendingId, status: 'approved', date: firebase.firestore.FieldValue.serverTimestamp() });
+    await db.collection('pendingPayments').doc(pendingId).update({ status: 'approved' });
+    alert('Payment approved! User can now create profile.');
+    showAdminPending();
+}
+
+async function rejectPayment(pendingId) {
+    await db.collection('pendingPayments').doc(pendingId).update({ status: 'rejected' });
+    alert('Payment rejected');
+    showAdminPending();
+}
+
+async function showAdminUsers() {
+    const usersSnapshot = await db.collection('users').get();
+    const usersList = []; usersSnapshot.forEach(doc => usersList.push({ id: doc.id, ...doc.data() }));
+    document.getElementById('adminData').innerHTML = `
+        <h3>All Users (${usersList.length})</h3>
+        <table class="admin-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Plan</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                ${usersList.map(u => `
+                    <tr>
+                        <td>${u.name}</td>
+                        <td>${u.email}</td>
+                        <td>${u.plan || 'None'}</td>
+                        <td>${u.isActive ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Suspended</span>'}</td>
+                        <td>
+                            <button class="freeze-btn" onclick="suspendAccount('${u.id}', '${u.email}', '${u.name}')">${u.isActive ? 'Suspend' : 'Unsuspend'}</button>
+                            <button class="delete-btn" onclick="adminDeleteAccount('${u.id}', '${u.email}', '${u.name}')">Delete Account</button>
+                        </td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+async function suspendAccount(userId, userEmail, userName) {
+    const userDoc = await db.collection('users').doc(userId).get();
+    const currentStatus = userDoc.data().isActive;
+    const newStatus = !currentStatus;
+    await db.collection('users').doc(userId).update({ isActive: newStatus });
+    alert(`${userName}'s account has been ${newStatus ? 'activated' : 'suspended'}.`);
+    showAdminUsers();
+}
+
+async function adminDeleteAccount(userId, userEmail, userName) {
+    if (confirm(`Are you sure you want to permanently delete ${userName}'s account? This action cannot be undone.`)) {
+        await db.collection('users').doc(userId).delete();
+        await db.collection('profiles').doc(userId).delete();
+        alert(`${userName}'s account has been permanently deleted.`);
+        showAdminUsers();
+    }
+}
+
+async function showAdminTransactions() {
+    const txSnapshot = await db.collection('transactions').orderBy('date', 'desc').get();
+    const txList = []; txSnapshot.forEach(doc => txList.push(doc.data()));
+    const today = new Date().toDateString();
+    const todayTotal = txList.filter(t => t.date && new Date(t.date.toDate()).toDateString() === today).reduce((sum, t) => sum + t.amount, 0);
+    document.getElementById('adminData').innerHTML = `<h3>Today's Total: KES ${todayTotal.toLocaleString()}</h3><table class="admin-table"><thead><tr><th>User ID</th><th>Plan</th><th>Amount</th><th>Date</th></tr></thead><tbody>${txList.map(t => `<tr><td>${t.userId}</td><td>${t.plan}</td><td>KES ${t.amount}</td><td>${t.date ? new Date(t.date.toDate()).toLocaleDateString() : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+
+async function showAdminProfiles() {
+    const profilesSnapshot = await db.collection('profiles').get();
+    const profilesList = []; profilesSnapshot.forEach(doc => profilesList.push(doc.data()));
+    document.getElementById('adminData').innerHTML = `<h3>All Profiles (${profilesList.length})</h3><table class="admin-table"><thead><tr><th>Stage Name</th><th>Location</th><th>Views</th></tr></thead><tbody>${profilesList.map(p => `<tr><td>${p.name}</td><td>${p.location}</td><td>${p.views || 0}</td></tr>`).join('')}</tbody></table>`;
+}
+
+document.getElementById('navToggle').addEventListener('click', () => document.getElementById('navMenu').classList.toggle('active'));
+window.onclick = (e) => { if (e.target.classList.contains('auth-modal')) closeAuthModal(); if (e.target.classList.contains('payment-modal')) closePaymentModal(); if (e.target.classList.contains('profile-modal')) closeProfileModal(); if (e.target.classList.contains('admin-panel')) closeAdminPanel(); if (e.target.classList.contains('lightbox-modal')) closeLightbox(); };
+
+if (ageVerified) init(); else document.getElementById('ageModal').classList.add('active');
+</script>
+</body>
+</html>
